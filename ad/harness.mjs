@@ -2,9 +2,10 @@
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import { spawn } from 'node:child_process';
 export const FPS = 30;
-export async function open(file, { w = 405, h = 720, dpr = 1080 / 405 } = {}) {
+export async function open(file, { w = 405, h = 720, dpr = 1080 / 405, lang = 'ko' } = {}) {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
-  const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, locale: 'ko-KR' });
+  const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, locale: lang === 'ko' ? 'ko-KR' : 'en-US' });
+  await p.addInitScript((l) => { try { localStorage.setItem('stickLegion.lang', l); } catch (e) {} }, lang);
   p.on('pageerror', e => console.log('PAGEERR', String(e).slice(0, 200)));
   await p.addInitScript(() => {
     const nRAF = window.requestAnimationFrame.bind(window), rNow = performance.now.bind(performance), base = rNow();
